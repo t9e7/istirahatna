@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14325C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="استراحتنا">
+<title>استراحتنا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4F2EC,#0D131E);--card:light-dark(#FFFFFF,#172033);--ink:light-dark(#17202E,#EEF1F6);--soft:light-dark(#5B6474,#A3ADBE);--line:light-dark(#E3E0D6,#25304A);--night:#14325C;--sun:#F2A93B;--sunInk:#3A2500;--here:#1FAF5A;--away:light-dark(#C9CED8,#3A4560);--bad:light-dark(#C2382F,#FF7A70);--gold:#E6B325;--silver:#AEB6C2;--bronze:#C68A55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;transition:transform .12s}
+button:active{transform:scale(.97)}
+input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);width:100%}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+h2{font-size:20px;margin:0 0 8px}
+.muted{color:var(--soft);font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pri{background:var(--sun);color:var(--sunInk)}
+.ghost{background:transparent;border:1px solid var(--line)}
+.num{font-variant-numeric:tabular-nums}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.grow{flex:1}
+.x{min-height:36px;padding:0 10px;background:transparent;color:var(--soft);font-weight:500}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+[hidden]{display:none!important}
+.adm{display:none}body.admin .adm{display:revert}
+body:not(.ready)::before{content:"لحظة…";display:grid;place-items:center;height:90vh;color:var(--soft)}
+.wide{width:100%;margin-top:8px}
+.code{font:700 22px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;text-align:center;background:var(--bg);border-radius:12px;padding:12px;margin:8px 0;overflow-wrap:anywhere;user-select:all}
+#gate{max-width:440px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 16px 40px}
+#gate h1{font-size:44px;line-height:1.05;margin:0 0 8px}
+#gate form .pri,#gate form .ghost{width:100%;margin-top:8px}
+#gCode{text-align:center;font-weight:700;letter-spacing:1px}
+#gateMsg{min-height:24px;color:var(--bad);font-weight:500;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="gate" hidden>
+  <h1>استراحتنا</h1>
+  <p class="muted" style="margin:0">الحضور والقطة والحساب والبلوت، لك ولشباب استراحتك بس.</p>
+  <div id="gStart">
+    <div class="card"><h2>عندي كود دعوة</h2><form id="gJoin"><input id="gCode" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="200" placeholder="ABCDE-23456" aria-label="كود الدعوة" required><button class="pri">دخول</button></form><button class="ghost wide" id="gBack" type="button" hidden>ارجع لاستراحتي</button></div>
+    <div class="card"><h2>سوّ استراحة جديدة</h2><form id="gNew"><input id="gNewName" maxlength="30" placeholder="اسم الاستراحة" aria-label="اسم الاستراحة" required><button class="ghost">أنشئها</button></form></div>
+  </div>
+  <div class="card" id="gDone" hidden></div>
+  <div id="gateMsg" role="status"></div>
+</div>
+
+<div id="app" hidden>
+<style>
+header{background:var(--night);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 20px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+header h1{font-size:34px;line-height:1.05;margin:0}
+.live{text-align:start}
+.live b{display:block;font-size:44px;line-height:1;color:#7BE3A6}
+.live span{font-size:14px;color:#C9D6EA}
+.faces{display:flex;gap:10px;margin-top:6px;padding-top:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.face{display:flex;flex-direction:column;align-items:center;gap:4px;width:60px;flex:none;font-size:12px;color:#DCE5F3}
+.av{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:19px;background:#26436F;color:#B9C7DD;position:relative}
+.face.on .av{background:var(--here);color:#fff;box-shadow:0 0 0 3px #14325C,0 0 0 5px #7BE3A6}
+.face.on .av::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid #7BE3A6;animation:ping 2.4s ease-out infinite}
+@keyframes ping{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+.face span{max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.face.crown .av::before{content:"";position:absolute;top:-10px;width:22px;height:12px;background:var(--gold);clip-path:polygon(0 100%,0 20%,25% 60%,50% 0,75% 60%,100% 20%,100% 100%);z-index:1}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top"><h1 id="gName">استراحتنا</h1><div class="live"><b class="num" id="liveN">0</b><span id="liveT">بالاستراحة الحين</span></div></div>
+    <div class="faces" id="faces"></div>
+  </div>
+</header>
+
+<style>
+nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;text-decoration:none;color:var(--soft);font-size:12px;font-weight:500;gap:3px}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--sun)}
+.view{display:none}.view.on{display:block;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+#note{display:none;background:var(--sun);color:var(--sunInk);padding:10px 16px;font-weight:500}
+#toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));inset-inline:16px;margin:auto;max-width:420px;background:var(--ink);color:var(--card);padding:12px 16px;border-radius:14px;font-weight:500;text-align:center;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:8}
+#toast.on{opacity:1;transform:none}
+</style>
+<div id="note"></div>
+
+<main class="wrap">
+
+<style>
+.big{width:100%;min-height:64px;font-size:20px;border-radius:16px}
+.big.in{background:var(--here);color:#fff}.big.out{background:var(--ink);color:var(--card)}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--away);flex:none}
+.dot.on{background:var(--here)}
+.feed li{font-size:15px}
+.fi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:light-dark(#EEF1F6,#22304A)}
+.fi svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fi.g{background:light-dark(#DDF5E6,#173A28)}.fi.y{background:light-dark(#FFF1D6,#3A2E12)}
+</style>
+<section class="view" id="v-here">
+  <div class="card" id="joinCard">
+    <h2>وش اسمك؟</h2>
+    <p class="muted" style="margin-top:0">اكتب اسمك مرة وحدة، أو اختر اسمك لو أحد أضافك.</p>
+    <form id="joinForm" class="row"><input id="joinName" maxlength="20" placeholder="مثلًا: فهد" required style="flex:1"><button class="pri">دخول</button></form>
+    <div class="row" id="pickNames" style="margin-top:10px"></div>
+  </div>
+  <div class="card" id="meCard" hidden>
+    <div class="row" style="justify-content:space-between"><div><div class="muted">أنت</div><div id="meName" style="font-size:22px;font-weight:700"></div><div class="muted" id="meStat"></div></div><button class="ghost" id="switchMe">مو أنا؟</button></div>
+    <button class="big in" id="toggleHere" style="margin-top:12px">وصلت الاستراحة</button>
+  </div>
+  <div class="card"><h2>آخر الأحداث</h2><ul class="list feed" id="feed"></ul></div>
+  <div class="card">
+    <h2 id="countLine">الشباب</h2>
+    <ul class="list" id="memberList"></ul>
+    <form id="addMember" class="row" style="margin-top:10px"><input id="newMember" maxlength="20" placeholder="أضف واحد من الشباب" style="flex:1"><button class="ghost">إضافة</button></form>
+  </div>
+</section>
+
+<style>
+.hero{font-size:48px;font-weight:700;line-height:1.1}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tabs2 button{background:transparent;border:1px solid var(--line)}
+.tabs2 button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.plus{color:var(--here);font-weight:700}.minus{color:var(--bad);font-weight:700}
+</style>
+<section class="view" id="v-kitty">
+  <div class="card">
+    <div class="muted">الموجود بالقطة</div>
+    <div class="hero num" id="kittyTotal">0 ريال</div>
+    <div class="muted" id="kittySub">ما أحد دفع للحين</div>
+  </div>
+  <div class="card">
+    <div class="tabs2"><button id="kIn" class="on" type="button">دفع للقطة</button><button id="kOut" type="button">صرف من القطة</button></div>
+    <form id="kForm" class="f2">
+      <select id="kWho" aria-label="مين دفع"></select>
+      <input id="kNote" maxlength="30" placeholder="وش انصرف؟ (عشاء، فحم…)" hidden>
+      <input id="kAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="المبلغ" required>
+      <button class="pri" style="grid-column:1/-1">سجّل</button>
+    </form>
+  </div>
+  <div class="card"><h2>السجل</h2><ul class="list" id="kList"></ul><button class="ghost wide" id="kMore" type="button" hidden>اعرض الأقدم</button></div>
+</section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:40px;font-size:15px}
+.chip input{width:18px;min-height:18px;margin:0}
+.pay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border-radius:12px;background:light-dark(#FFF4E0,#2A2412);margin:6px 0;font-weight:500}
+</style>
+<section class="view" id="v-split">
+  <div class="card"><h2>مين يعطي مين</h2><div id="settle"></div></div>
+  <div class="card">
+    <h2>سجّل فاتورة</h2>
+    <form id="eForm">
+      <div class="f2"><select id="eWho" aria-label="مين دفع"></select><input id="eAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="المبلغ" required></div>
+      <input id="eNote" maxlength="30" placeholder="وش هي؟ (عشاء، بنزين…)" style="margin-top:8px">
+      <div class="muted" style="margin-top:10px">تنقسم على:</div>
+      <div class="chips" id="eAmong"></div>
+      <button class="pri" style="width:100%">أضف الفاتورة</button>
+    </form>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">الفواتير</h2><button class="ghost adm" id="eClear" type="button">صفّر الحساب</button></div>
+    <ul class="list" id="eList"></ul>
+  </div>
+</section>
+
+<style>
+.tick{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:2px solid var(--line);background:transparent;flex:none;font-size:18px}
+.tick.on{background:var(--here);border-color:var(--here);color:#fff}
+.done .grow b{text-decoration:line-through;color:var(--soft)}
+</style>
+<section class="view" id="v-stuff">
+  <div class="card">
+    <h2 id="stuffLine">الأغراض</h2>
+    <form id="sForm" class="row"><input id="sName" maxlength="30" placeholder="وش نحتاج؟ (ثلج، شاهي، فحم…)" style="flex:1" required><button class="pri">أضف</button></form>
+  </div>
+  <div class="card"><ul class="list" id="sList"></ul></div>
+</section>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.team{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center;transition:border-color .3s}
+.team.win{border:2px solid var(--sun);box-shadow:0 0 0 4px color-mix(in srgb,var(--sun) 25%,transparent)}
+.team .nm{font-weight:700;font-size:15px;color:var(--soft);min-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team .score{font-size:56px;font-weight:700;line-height:1.1}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .4s}
+.pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pts button{direction:ltr;unicode-bidi:isolate;background:light-dark(#EEF1F6,#22304A);padding:0;font-size:17px}
+.custom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:6px}
+.custom button{background:light-dark(#EEF1F6,#22304A)}
+#bResult{display:none;background:var(--night);color:#fff;border-radius:18px;padding:16px;margin:12px 0;text-align:center}
+#bResult b{display:block;font-size:22px;color:var(--sun)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;width:180px;flex:none}
+.seg button{border-radius:0;min-height:38px;padding:0;background:transparent;font-weight:500;font-size:14px}
+.seg button.on{background:var(--ink);color:var(--card)}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+</style>
+<section class="view" id="v-baloot">
+  <div class="board" style="margin-top:12px">
+    <div class="team" id="tA"><div class="nm" id="nA">لنا</div><div class="score num" id="sA">0</div><div class="bar"><i id="barA" style="width:0"></i></div><div class="pts" data-t="a"></div><div class="custom"><input id="cA" type="number" inputmode="numeric" placeholder="رقم" aria-label="رقم لنا"><button data-c="a" type="button">+</button></div></div>
+    <div class="team" id="tB"><div class="nm" id="nB">لهم</div><div class="score num" id="sB">0</div><div class="bar"><i id="barB" style="width:0"></i></div><div class="pts" data-t="b"></div><div class="custom"><input id="cB" type="number" inputmode="numeric" placeholder="رقم" aria-label="رقم لهم"><button data-c="b" type="button">+</button></div></div>
+  </div>
+  <div id="bResult"><b id="bWin"></b><span id="bWinSub"></span><button class="pri" id="bSave" style="width:100%;margin-top:12px">سجّل الفوز وابدأ صكة جديدة</button></div>
+  <div class="row" style="margin-top:12px"><button class="ghost" id="bUndo" style="flex:1">تراجع</button><button class="ghost" id="bNew" style="flex:1">صفّر الصكة</button></div>
+  <div class="card">
+    <details id="players"><summary>مين يلعب؟ (عشان تنحسب بالمتصدرين)</summary><ul class="list" id="pList"></ul></details>
+  </div>
+  <div class="card"><h2>آخر الصكات</h2><ul class="list" id="gList"></ul></div>
+  <p class="muted">أول من يوصل 152 · الحكم 16 · الصن 26 · سرا 2/4 · خمسين 5/10 · مية 10/20 · أربعمية 40 بالصن · بلوت 2 بالحكم</p>
+</section>
+
+<style>
+.period{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.period button{background:transparent;border:1px solid var(--line)}
+.period button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.lb h2{display:flex;justify-content:space-between;align-items:baseline}
+.lb h2 small{font-size:13px;font-weight:500;color:var(--soft)}
+.champ{display:flex;align-items:center;gap:14px;background:var(--night);color:#fff;border-radius:14px;padding:14px;margin-bottom:8px}
+.champ .av{width:56px;height:56px;background:var(--gold);color:#3A2A00;font-size:22px}
+.champ .t{font-size:13px;color:var(--sun);font-weight:500}
+.champ .n{font-size:22px;font-weight:700;line-height:1.2}
+.champ .v{margin-inline-start:auto;font-size:28px;font-weight:700}
+.rk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none;background:light-dark(#EEF1F6,#22304A)}
+.rk.r2{background:var(--silver);color:#1C2430}.rk.r3{background:var(--bronze);color:#2A1700}
+.lbar{height:6px;border-radius:99px;background:var(--sun);margin-top:4px;opacity:.8}
+.empty{color:var(--soft);padding:10px 0}
+</style>
+<section class="view" id="v-board">
+  <div class="period"><button id="pMonth" class="on" type="button">هذا الشهر</button><button id="pAll" type="button">من البداية</button></div>
+  <div class="card lb"><h2>ملك البلوت <small>صكات فاز فيها</small></h2><div id="lbB"></div></div>
+  <div class="card lb"><h2>ما يفوّت جلسة <small>أيام حضور</small></h2><div id="lbA"></div></div>
+  <div class="card lb"><h2>أكرم واحد <small>دفع للقطة</small></h2><div id="lbK"></div></div>
+</section>
+
+</main>
+
+<style>
+#ask{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:9;padding:16px}
+#ask>div{background:var(--card);border-radius:18px;padding:20px;max-width:360px;width:100%}
+</style>
+<div id="ask"><div><p id="askText" style="margin-top:0;font-weight:500"></p><div class="row"><button class="pri" id="askYes" style="flex:1">إيه</button><button class="ghost" id="askNo" style="flex:1">لا</button></div></div></div>
+<div id="toast"></div>
+
+<nav>
+  <a href="#here" data-v="here"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>الحضور</a>
+  <a href="#kitty" data-v="kitty"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h2M3 10h18"/></svg>القطة</a>
+  <a href="#split" data-v="split"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>الحساب</a>
+  <a href="#stuff" data-v="stuff"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.5 12h-13z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>الأغراض</a>
+  <a href="#baloot" data-v="baloot"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M10 8c-2 2-2 4 0 4s2-2 0-4zM10 12v3"/><path d="M18 7l2 .5-3 13-6-1.5"/></svg>البلوت</a>
+  <a href="#board" data-v="board"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>المتصدرين</a>
+</nav>
+</div>
+
+<script type="module" src="gate.js?v=10"></script>
+</body>
+</html>
