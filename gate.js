@@ -11,7 +11,7 @@ const gate = $("gate"), say = t => { $("gateMsg").textContent = t; };
 let busy = false, loaded = false;
 const run = async f => { if (busy) return; busy = true; say("لحظة…"); try { await f(); } catch (e) { say(err(e)); } finally { busy = false; } };
 
-async function copy(btn, text) { const t = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = "انتسخ"; } catch { btn.textContent = "انسخه يدوي"; } setTimeout(() => { btn.textContent = t; }, 1800); }
+async function copy(btn, text) { const t = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = "انتسخ"; } catch { btn.textContent = "انسخه من المربع"; let d = btn.nextElementSibling; if (!d?.classList.contains("shown")) { d = document.createElement("div"); d.className = "code shown"; d.dir = "ltr"; d.style.width = "100%"; btn.after(d); } d.textContent = text; } setTimeout(() => { btn.textContent = t; }, 1800); }
 
 function openGate(msg) { document.body.classList.add("ready"); gate.hidden = false; $("app").hidden = true; say(msg || ""); const c = invited(); if (c) $("gCode").value = show(c); $("gBack").hidden = !db.saved(); }
 async function enter(id) {
@@ -20,7 +20,7 @@ async function enter(id) {
   loaded = true; document.body.classList.add("ready"); gate.hidden = true; $("app").hidden = false;
   document.body.classList.toggle("admin", db.isAdmin());
   $("gName").textContent = db.groupName; document.title = db.groupName;
-  await import("./app.js" + V); await import("./suggest.js" + V); await import("./gps.js" + V);
+  await import("./app.js" + V); await import("./suggest.js" + V); await import("./gps.js" + V); await import("./meal.js?v=11");
   card();
 }
 
