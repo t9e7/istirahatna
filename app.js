@@ -11,7 +11,7 @@ const rtf = new Intl.RelativeTimeFormat("ar", { numeric: "auto" });
 const ago = at => { const s = (Date.now() - at) / 1000; if (s < 60) return "الحين"; if (s < 3600) return rtf.format(-Math.round(s / 60), "minute"); if (s < 86400) return rtf.format(-Math.round(s / 3600), "hour"); return rtf.format(-Math.round(s / 86400), "day"); };
 const clock = at => new Date(at).toLocaleTimeString("ar-SA-u-nu-latn", { hour: "numeric", minute: "2-digit" });
 const ltr = s => "\u2066" + s + "\u2069";
-const GOAL = 152, PTS = [1, 5, 10, 16, 26];
+const GOAL = 152;
 const ICON = { in: '<path d="M5 12l5 5 9-10"/>', money: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/>', out: '<path d="M12 5v14M5 12h14" transform="rotate(45 12 12)"/>', trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>', bag: '<path d="M4 7h16l-1.5 12h-13z"/>' };
 
 let me = db.mid, asked = false, kMax = 15, kOff;
@@ -120,12 +120,17 @@ $("sList").onclick = e => { const t = e.target.closest("button"); if (!t) return
   if (t.dataset.del) del("stuff/" + t.dataset.del); };
 
 // ---------- baloot ----------
-document.querySelectorAll(".pts").forEach(p => p.innerHTML = PTS.map(n => `<button data-n="${n}" type="button">+${n}</button>`).join("") + `<button data-n="-1" type="button" aria-label="ناقص واحد">−1</button>`);
 const G = () => ({ a: 0, b: 0, undo: [], ta: [], tb: [], ...S.game });
 const saveGame = g => put("baloot/current", g);
-const addPts = (t, n) => { const g = G(); saveGame({ ...g, [t]: Math.max(0, g[t] + n), undo: [...g.undo, g.a + "," + g.b].slice(-30) }); };
-document.querySelectorAll(".pts").forEach(p => p.onclick = e => { const n = +e.target.dataset.n; if (n) addPts(p.dataset.t, n); });
-document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const t = b.dataset.c, inp = $(t === "a" ? "cA" : "cB"), n = Math.round(+inp.value); if (n) { addPts(t, n); inp.value = ""; } });
+// يقبل الأرقام العربية والإنجليزية
+const pts = el => +el.value.replace(/[٠-٩۰-۹]/g, c => c.charCodeAt(0) & 15).replace(/\D/g, "");
+$("bForm").onsubmit = e => { e.preventDefault(); const g = G(), a = pts($("cA")), b = pts($("cB")); if (!a && !b) { toast("اكتب رقم أول"); $("cA").focus(); return; } if (a > 999 || b > 999) { toast("الرقم كبير، تأكد منه"); return; }
+  saveGame({ ...g, a: g.a + a, b: g.b + b, undo: [...g.undo, g.a + "," + g.b].slice(-30) }); $("cA").value = $("cB").value = ""; toast("انسجلت"); };
+// السجل محسوب من المجاميع المحفوظة قبل كل تسجيل
+function drawLog(g) {
+  const t = [...g.undo.map(x => x.split(",").map(Number)), [g.a, g.b]], r = t.slice(1).map((x, i) => [i + 1, x[0] - t[i][0], x[1] - t[i][1], x[0], x[1]]).reverse(), c = (n, sum) => `<td><b>${n}</b> <small>${sum}</small></td>`;
+  $("bLog").innerHTML = r.length ? r.map(x => `<tr><td>${x[0]}</td>${c(x[1], x[3])}${c(x[2], x[4])}</tr>`).join("") : `<tr><td colspan="3" class="muted">كل رقم تسجله يطلع هنا</td></tr>`;
+}
 $("bUndo").onclick = () => { const g = G(), u = g.undo[g.undo.length - 1]?.split(",").map(Number); if (u) saveGame({ ...g, a: u[0], b: u[1], undo: g.undo.slice(0, -1) }); };
 $("bNew").onclick = () => { const g = G(); if (g.a || g.b) ask("تصفّر الصكة بدون ما تنسجل؟", () => saveGame({ ...g, a: 0, b: 0, undo: [] })); };
 $("bSave").onclick = () => { const g = G(); if (!(Math.max(g.a, g.b) >= GOAL && g.a !== g.b)) return;
@@ -144,7 +149,7 @@ function drawGame() {
   $("tA").classList.toggle("win", done && g.a > g.b); $("tB").classList.toggle("win", done && g.b > g.a);
   $("bResult").style.display = done ? "block" : "none";
   if (done) { $("bWin").textContent = (g.a > g.b ? na : nb) + " فازوا بالصكة"; $("bWinSub").textContent = Math.max(g.a, g.b) + " مقابل " + Math.min(g.a, g.b) + (g.ta.length || g.tb.length ? "" : " · اختر اللاعبين عشان تنحسب بالمتصدرين"); }
-  $("bUndo").disabled = !g.undo.length; $("bUndo").style.opacity = g.undo.length ? 1 : .45;
+  drawLog(g); $("lA").textContent = na; $("lB").textContent = nb; $("bUndo").disabled = !g.undo.length; $("bUndo").style.opacity = g.undo.length ? 1 : .45;
 }
 function drawGames() {
   const rows = [...S.games].sort((a, b) => b.at - a.at).slice(0, 6);
@@ -172,7 +177,9 @@ function drawBoard() {
 
 // ---------- start ----------
 drawMembers();
-const L = (col, key, o) => db.listen(col, rows => { S[key] = rows; if (key === "members") claim(); drawMembers(); }, bad, o);
+// اللي نسى نفسه موجود 8 ساعات ينشال من الأخضر
+const live = m => { const real = m.real ?? m.here; return { ...m, real, here: !!real && Math.max(m.since, m.ok || 0) > Date.now() - 8 * 3600e3 }; };
+const L = (col, key, o) => db.listen(col, rows => { S[key] = key === "members" ? rows.map(live) : rows; if (key === "members") claim(); drawMembers(); }, bad, o);
 // اللي كان مسجل قبل نظام الأكواد يرجع لاسمه تلقائيًا
 function claim() { if (asked) return; asked = true; let old; try { old = localStorage.getItem("istiraha-me"); } catch {} if (!me && S.members.some(m => m.id === old)) setMe(old); }
 L("members", "members"); L("visits", "visits", { by: "at", max: 7 }); L("expenses", "exp", { by: "at", max: 300 });
@@ -182,5 +189,5 @@ const month = monthKey(Date.now());
 db.listenDoc("stats/all", d => { S.sa = d || {}; drawMembers(); }, bad);
 db.listenDoc("stats/" + month, d => { S.sm = d || {}; drawMembers(); }, bad);
 db.listenDoc("baloot/current", d => { S.game = d || { a: 0, b: 0, undo: [], ta: [], tb: [] }; drawGame(); drawPlayers(); }, bad);
-setInterval(drawFeed, 60000);
+setInterval(() => { const n = S.members.map(live); if (n.some((m, i) => m.here !== S.members[i].here)) { S.members = n; drawMembers(); } else drawFeed(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && monthKey(Date.now()) !== month) location.reload(); });

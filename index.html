@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; worker-src 'self'; manifest-src 'self'; connect-src https://push.istirahatna.workers.dev https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#14325C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="استراحتنا">
@@ -204,10 +207,11 @@ nav a.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--sun)}
 .team .score{font-size:56px;font-weight:700;line-height:1.1}
 .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 12px}
 .bar i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .4s}
-.pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.pts button{direction:ltr;unicode-bidi:isolate;background:var(--c7);padding:0;font-size:17px}
-.custom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:6px}
-.custom button{background:var(--c7)}
+.ptin{width:100%;height:64px;font-size:32px;font-weight:700;text-align:center;padding:0}
+#bTab{width:100%;border-collapse:collapse;text-align:center;table-layout:fixed}
+#bTab th,#bTab td{padding:8px 4px;border-bottom:1px solid var(--line);overflow:hidden;text-overflow:ellipsis}
+#bTab th:first-child,#bTab td:first-child:not([colspan]){width:44px;color:var(--soft)}
+#bTab td b{font-size:20px}#bTab td small{font-size:15px;color:var(--soft);margin-inline-start:6px}
 #bResult{display:none;background:var(--night);color:#fff;border-radius:18px;padding:16px;margin:12px 0;text-align:center}
 #bResult b{display:block;font-size:22px;color:var(--sun)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;width:180px;flex:none}
@@ -217,11 +221,13 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 </style>
 <section class="view" id="v-baloot">
   <div class="board" style="margin-top:12px">
-    <div class="team" id="tA"><div class="nm" id="nA">لنا</div><div class="score num" id="sA">0</div><div class="bar"><i id="barA" style="width:0"></i></div><div class="pts" data-t="a"></div><div class="custom"><input id="cA" type="number" inputmode="numeric" placeholder="رقم" aria-label="رقم لنا"><button data-c="a" type="button">+</button></div></div>
-    <div class="team" id="tB"><div class="nm" id="nB">لهم</div><div class="score num" id="sB">0</div><div class="bar"><i id="barB" style="width:0"></i></div><div class="pts" data-t="b"></div><div class="custom"><input id="cB" type="number" inputmode="numeric" placeholder="رقم" aria-label="رقم لهم"><button data-c="b" type="button">+</button></div></div>
+    <div class="team" id="tA"><div class="nm" id="nA">لنا</div><div class="score num" id="sA">0</div><div class="bar"><i id="barA" style="width:0"></i></div><input id="cA" form="bForm" class="ptin num" type="text" inputmode="numeric" enterkeyhint="done" maxlength="3" autocomplete="off" placeholder="0" aria-label="نقاط لنا"></div>
+    <div class="team" id="tB"><div class="nm" id="nB">لهم</div><div class="score num" id="sB">0</div><div class="bar"><i id="barB" style="width:0"></i></div><input id="cB" form="bForm" class="ptin num" type="text" inputmode="numeric" enterkeyhint="done" maxlength="3" autocomplete="off" placeholder="0" aria-label="نقاط لهم"></div>
   </div>
+  <form id="bForm"><button class="pri wide" style="margin-top:12px">سجّل</button></form>
   <div id="bResult"><b id="bWin"></b><span id="bWinSub"></span><button class="pri" id="bSave" style="width:100%;margin-top:12px">سجّل الفوز وابدأ صكة جديدة</button></div>
-  <div class="row" style="margin-top:12px"><button class="ghost" id="bUndo" style="flex:1">تراجع</button><button class="ghost" id="bNew" style="flex:1">صفّر الصكة</button></div>
+  <div class="row" style="margin-top:12px"><button class="ghost" id="bUndo" style="flex:1">امسح الأخير</button><button class="ghost" id="bNew" style="flex:1">صفّر الصكة</button></div>
+  <div class="card"><h2>سجل الصكة</h2><table id="bTab"><thead><tr><th>#</th><th id="lA">لنا</th><th id="lB">لهم</th></tr></thead><tbody id="bLog"></tbody></table><p class="muted" style="margin:8px 0 0">الرقم الكبير نقاط الجولة، والصغير المجموع بعدها</p></div>
   <div class="card">
     <details id="players"><summary>مين يلعب؟ (عشان تنحسب بالمتصدرين)</summary><ul class="list" id="pList"></ul></details>
   </div>
@@ -271,6 +277,6 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 </nav>
 </div>
 
-<script type="module" src="gate.js?v=11"></script>
+<script type="module" src="gate.js?v=12"></script>
 </body>
 </html>

@@ -79,6 +79,7 @@ async function auto() {
     if (gone) ls.set("istiraha-left", 0);
     if (near && !isHere() && Date.now() - (+ls.get("istiraha-left") || 0) > 3 * 3600e3) { press(); say("وصلت، وسجلنا حضورك تلقائيًا"); }
     else if (gone && isHere()) { press(); say("أنت بعيد عن الاستراحة، فسجلنا طلوعك"); }
+    else if (near && isHere()) { window.istNear = Date.now(); dispatchEvent(new Event("ist-near")); }
   } catch {} finally { busy = false; }
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) auto(); });
