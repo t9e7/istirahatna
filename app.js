@@ -28,7 +28,9 @@ const del = p => db.del(p).catch(bad);
 const VIEWS = ["here", "kitty", "split", "stuff", "baloot", "board"];
 const route = v => {
   VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v)); document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v)); };
-document.querySelectorAll("nav a").forEach(a => a.onclick = e => { e.preventDefault(); route(a.dataset.v); scrollTo(0, 0); });
+document.querySelectorAll("nav a").forEach(a => a.onclick = e => { e.preventDefault(); route(a.dataset.v); $("scr").scrollTop = 0; });
+// الآيفون أحيانًا يترك الصفحة مزحزحة بعد ما يتقفل الكيبورد
+document.addEventListener("focusout", () => setTimeout(() => { if (!/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) window.scrollTo(0, 0); }, 120));
 route(VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "here");
 let askCb = null;
 const ask = (t, cb) => { $("askText").textContent = t; askCb = cb; $("ask").style.display = "grid"; };

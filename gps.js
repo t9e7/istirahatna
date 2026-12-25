@@ -87,7 +87,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) auto
 // ---------- موقع الاستراحة (للمشرف) ----------
 function setupCard(edit) {
   const c = document.createElement("div"); c.className = "card"; c.id = "gpsSetup"; place && !edit ? $("v-here").append(c) : $("v-here").prepend(c);
-  if (place && !edit) { c.innerHTML = "<h2>موقع الاستراحة محفوظ</h2><button class='ghost' id='gpsEdit' type='button'>غيّر الموقع</button>"; $("gpsEdit").onclick = () => { c.remove(); setupCard(true); scrollTo(0, 0); }; return; }
+  if (place && !edit) { c.innerHTML = "<h2>موقع الاستراحة محفوظ</h2><button class='ghost' id='gpsEdit' type='button'>غيّر الموقع</button>"; $("gpsEdit").onclick = () => { c.remove(); setupCard(true); $("scr").scrollTop = 0; }; return; }
   c.innerHTML = `<h2>حدد موقع الاستراحة</h2><div class="muted">بعدها ما أحد يقدر يسجل حضوره إلا وهو قريب من الاستراحة.</div>
 <button class="pri" id="gpsNow" type="button">أنا بالاستراحة الحين، احفظ موقعي</button>
 <div class="muted" style="margin:12px 0 4px">أو الصق الإحداثيات من خرائط قوقل:</div>

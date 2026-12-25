@@ -21,7 +21,9 @@
 @media (prefers-color-scheme:dark){:root{--c0:#0D131E;--c1:#172033;--c2:#EEF1F6;--c3:#A3ADBE;--c4:#25304A;--c5:#3A4560;--c6:#FF7A70;--c7:#22304A;--c8:#173A28;--c9:#3A2E12;--c10:#2A2412}}
 :root{color-scheme:light dark;--bg:var(--c0);--card:var(--c1);--ink:var(--c2);--soft:var(--c3);--line:var(--c4);--night:#14325C;--sun:#F2A93B;--sunInk:#3A2500;--here:#1FAF5A;--away:var(--c5);--bad:var(--c6);--gold:#E6B325;--silver:#AEB6C2;--bronze:#C68A55}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:hidden;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:hidden;overflow-x:clip;}html,body{height:100%}
+#app{height:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#scr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:24px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;transition:transform .12s}
 button:active{transform:scale(.97)}
@@ -86,6 +88,7 @@ header h1{font-size:34px;line-height:1.05;margin:0}
 .face span{max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .face.crown .av::before{content:"";position:absolute;top:-10px;width:22px;height:12px;background:var(--gold);clip-path:polygon(0 100%,0 20%,25% 60%,50% 0,75% 60%,100% 20%,100% 100%);z-index:1}
 </style>
+<div id="scr">
 <header>
   <div class="wrap">
     <div class="top"><h1 id="gName">استراحتنا</h1><div class="live"><b class="num" id="liveN">0</b><span id="liveT">بالاستراحة الحين</span></div></div>
@@ -94,7 +97,7 @@ header h1{font-size:34px;line-height:1.05;margin:0}
 </header>
 
 <style>
-nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav{flex:none;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;text-decoration:none;color:var(--soft);font-size:14px;font-weight:500;gap:3px}
 nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav a.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--sun)}
@@ -259,6 +262,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 </section>
 
 </main>
+</div>
 
 <style>
 #ask{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:9;padding:16px}
@@ -277,6 +281,6 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 </nav>
 </div>
 
-<script type="module" src="gate.js?v=12"></script>
+<script type="module" src="gate.js?v=13"></script>
 </body>
 </html>

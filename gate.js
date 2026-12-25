@@ -21,7 +21,7 @@ async function enter(id) {
   loaded = true; document.body.classList.add("ready"); gate.hidden = true; $("app").hidden = false;
   document.body.classList.toggle("admin", db.isAdmin());
   $("gName").textContent = db.groupName; document.title = db.groupName;
-  await import("./app.js?v=12"); await import("./suggest.js" + V); await import("./gps.js?v=12"); await import("./meal.js?v=11"); import("./push.js?v=12").catch(e => console.log(e));
+  await import("./app.js?v=13"); await import("./suggest.js" + V); await import("./gps.js?v=13"); await import("./meal.js?v=11"); import("./push.js?v=12").catch(e => console.log(e));
   card();
 }
 
